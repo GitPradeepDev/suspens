@@ -80,7 +80,8 @@ h2{font-weight:600;font-size:17px;margin:30px 0 10px}
 .row .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:9px}
 .row>span:has(>.dot){padding-left:20px;text-indent:-20px}
 .bhead{display:flex;align-items:center;min-height:56px;border-bottom:1px solid var(--line)}
-.bhead input{flex:1;min-width:0;background:none;border:0;font-weight:600;font-size:18px;padding:10px 0;outline:0}
+.bhead input{flex:1;min-width:0;height:46px;margin:9px 8px 9px -4px;background:var(--bg);border:0;border-radius:10px;font-weight:600;font-size:18px;padding:0 12px;outline:0}
+.bhead input:focus{box-shadow:0 0 0 2px var(--ink)}
 .bhead input::placeholder,.name::placeholder{color:var(--mute);opacity:1}
 .bhead .icon{width:44px;height:44px}
 .step{display:flex;align-items:center;flex:none}
@@ -579,7 +580,7 @@ function edit(p, keep) {
 
   const blocks = p.blocks.map((b, i) => el('div', { className: 'group' },
     el('div', { className: 'bhead' },
-      el('input', { value: b.name, maxLength: 60, placeholder: `Exercice ${i + 1} (nom, prise…)`, ariaLabel: `Nom de l'exercice ${i + 1}`, enterKeyHint: 'done', oninput: e => { b.name = e.target.value; saveP(); }, onkeydown: e => e.key === 'Enter' && e.target.blur() }),
+      el('input', { value: b.name, maxLength: 60, placeholder: `Nom de l'exercice ${i + 1}`, ariaLabel: `Nom de l'exercice ${i + 1}`, enterKeyHint: 'done', oninput: e => { b.name = e.target.value; saveP(); }, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } }),
       i ? el('button', { className: 'icon', html: ICON.up, ariaLabel: `Monter l'exercice ${i + 1}`, onclick: () => { p.blocks.splice(i - 1, 0, p.blocks.splice(i, 1)[0]); again(); } }) : null,
       p.blocks.length > 1 ? el('button', { className: 'icon', html: ICON.x, ariaLabel: `Supprimer l'exercice ${i + 1}`, onclick: async () => { if (await ask(`Supprimer ${b.name ? '« ' + b.name + ' »' : "l'exercice " + (i + 1)} ?`, 'Supprimer')) { p.blocks.splice(i, 1); again(); } } }) : null),
     field(b, 'work', { label: 'Suspension', dot: 'hang', time: true, min: 1 }),
@@ -591,7 +592,7 @@ function edit(p, keep) {
 
   box.replaceChildren(
     el('div', { className: 'top' }, el('button', { className: 'back', onclick: () => show('home'), html: ICON.back + '<span>Séances</span>' }), sum),
-    el('input', { className: 'name', value: p.name, maxLength: 60, placeholder: 'Nom de la séance', ariaLabel: 'Nom de la séance', enterKeyHint: 'done', oninput: e => { p.name = e.target.value; saveP(); }, onkeydown: e => e.key === 'Enter' && e.target.blur() }),
+    el('input', { className: 'name', value: p.name, maxLength: 60, placeholder: 'Nom de la séance', ariaLabel: 'Nom de la séance', enterKeyHint: 'done', onfocus: e => { if (p.name === 'Nouvelle séance') setTimeout(() => e.target.select(), 0); }, oninput: e => { p.name = e.target.value; saveP(); }, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } }),
     line,
     el('div', { className: 'group', style: 'margin-top:22px' }, field(p, 'prep', { label: 'Préparation', dot: 'prep', time: true })),
     ...blocks,
